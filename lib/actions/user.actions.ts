@@ -11,13 +11,13 @@ type CreateUserParams = {
   email: string;
   username: string;
   photo: string;
-  firstName?: string;
-  lastName?: string;
+  firstName?: string | null;
+  lastName?: string | null;
 };
 
 type UpdateUserParams = {
-  firstName?: string;
-  lastName?: string;
+  firstName?: string | null;
+  lastName?: string | null;
   username?: string;
   photo?: string;
 };

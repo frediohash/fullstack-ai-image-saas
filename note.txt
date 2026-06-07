@@ -368,4 +368,34 @@ npm install --save-dev @types/qs
 ==================================================================================================================================
 Deploy to Vercel
 
+Create new repo in github, set to public, git clone in local, move all contents to project github, and git push
+In vercel, select project -> Environment Variable -> import .env.local or copy paste it, then deploy 
+we can't use gitlab because gitlab free is private, we need to put it in github that have public access in our repo that we will deploy in vercel
+visit this link :
+frediopratama313@gmail.com 
+https://fullstack-ai-image-saas-1-333eb6yf9-janissary-s-projects.vercel.app/
+
+==================================================================================================================================
+Sync Clerk Data to Your Backend NextJS with webhooks
+
+Documentation :
+https://clerk.com/docs/guides/development/webhooks/syncing
+
+Go to clerk dashboard, select configure, select webhook, add endpoint, fill the URL, in this case we fill it with URL of application in vercel :
+https://fullstack-ai-image-saas-1.vercel.app/
+and add with specific route within URL api/webhooks/clerk to be 
+https://fullstack-ai-image-saas-1.vercel.app/api/webhooks/clerk 
+then checklist user, and create, the we will get secret key
+then add secret to .env.local 
+WEBHOOK_SECRET=WEBHOOK_SECRET
+
+https://clerk.com/docs/guides/development/webhooks/syncing
+then install svix package
+npm install svix 
+
+then Create a route handler to verify the webhook
+in app create new folder api/webhooks/clerk, then create new file route.ts 
+
+then Narrow to a webhook event for type inference
+in root project create new file middleware.ts 
 
