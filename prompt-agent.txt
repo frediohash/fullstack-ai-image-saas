@@ -1,0 +1,7 @@
+when I test in browser and inspect element, I got this error in console even then app run successfully :
+<error message>
+please fix it
+
+when I test in browser and inspect element, I got this warning in console even then app run successfully :
+<error message>
+please fix it

@@ -1,0 +1,371 @@
+npx shadcn@latest init
+npm install clsx tailwind-merge
+
+app/layout.tsx => import { IBM_Plex_Sans } from "next/font/google";
+app/layout.tsx => 
+const IBMPlex = IBM_Plex_Sans({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+app/layout.tsx =>
+<body className={cn("font-IBMPlex antialiased", IBMPlex.variable)}>
+    {children}
+</body>
+
+==================================================================================================================================
+Setup Tailwind CSS Config
+Get public folder from jsmastery (https://github.com/adrianhajdin/ai_saas_app) and copy public folder to our root project to replace it
+
+==================================================================================================================================
+Create new folder (auth) in app, in (auth) create new file layout.tsx, type rafce (extension ES7+ React)
+in (auth) create new folder sign-in, sign-in create new file page.tsx
+in (auth) create new folder sign-up, sign-up create new file page.tsx
+Create new folder (root) in app, in (root) create new file layout.tsx, type rafce (extension ES7+ React) copy its content from root
+in (root) create new folder credits, credits create new file page.tsx
+in (root) create new folder profile, profile create new file page.tsx
+in (root) create new folder transformations, 
+in transformations create new file page.tsx, then in folder transformations create new folder [id], then move page.tsx to folder [id], Dynamic Route in Next.js
+in folder [id], create new folder update, update create new file page.tsx
+in transformations create new folder add, then create new folder [type], and in [type] create file page.tsx
+in transformations create new folder [id] and create file page.tsx, then in [id] create new folder update, and in update create file page.tsx
+
+example case :
+This is the profile page => app/(root)/transformations/add/[type]/page.tsx
+URL example : 
+/transformations/add/restore
+/transformations/add/remove-bg
+
+[type] is dynamic. It means the value can change => app/(root)/transformations/[id]/page.tsx
+URL example : 
+/transformations/123
+
+[id] is dynamic too. => app/(root)/transformations/[id]/update/page.tsx
+URL example :/transformations/123/update
+
+app is the city.
+Each folder is a street.
+Each page.tsx is a house people can visit.
+layout.tsx is decoration shared by many houses.
+
+{children} means "Put the current page here"
+
+So if you visit /profile, Next.js does something like this :
+<Layout>
+  <ProfilePage />
+</Layout>
+Which becomes:
+<main className="root">
+  <div className="root-container">
+    <div className="wrapper">
+      <div>ProfilePage</div>
+    </div>
+  </div>
+</main>
+
+==================================================================================================================================
+Setup Authentication Clerk
+We will use "Clerk" user management platform
+https://clerk.com/
+https://clerk.com/docs/nextjs/getting-started/quickstart (command)
+
+Sign up clerk with google email
+give the application name in clerk same with existing project => 6-fullstack-ai-saas
+then press create application
+You will get installation prompt, visit this to get secret key : https://clerk.com/docs/nextjs/getting-started/quickstart, then copy the secret key and save it as .env in root project
+then copy installation prompt to opencodex to explain what to do first time, and it will generate step below
+install clerk cli using this command : 
+npm install -g clerk (clerk cli)
+npm install @clerk/nextjs
+clerk --version
+login to clerk :
+clerk auth login
+After login, initialize Clerk in this project:
+clerk init --app app_3ET0JDmsJm5FWQmMDMv8rRFLlL8
+Then check setup :
+clerk doctor
+Start your app :
+npm run dev
+
+Add Clerk user button :
+in root folder in page.tsx change to this :
+const Home = () => {
+  return (
+    <>
+      <div>Home</div>
+      <UserButton />
+    </>
+  )
+}
+
+Rebranding Clerk 
+In dashboard clerk, select our project, select configure, select customization, but in new clerk menu Branding is not exist 
+
+Check Route .env.local, there is additional route under secret key 
+
+Make menu Home to be centered
+app/root/page.tsx, fill with this :
+const Home = () => {
+  return (
+    <section className="pt-2 pl-[19%]">
+      <p className="text-base text-gray-500">Home</p>
+      <div className="mt-1">
+        <UserButton />
+      </div>
+    </section>
+  );
+};
+
+Change button sign in colour 
+in app/layout.tsx add this line on clerk :
+<ClerkProvider afterSignOutUrl="/" appearance={{ variables: {colorPrimary: "#624cf5"} }}>
+
+in /app/global.css add this line :
+.auth {
+  @apply flex min-h-screen w-full items-center justify-center bg-purple-100;
+}
+
+
+You learn what clerk is, and integrate it within application, and you learn protect specific route (/app/sign-in, /app/sign-out), you learn sign-in and sign-up clerk route (.env.local)
+
+==================================================================================================================================
+Render Side Bar Component
+in app/(root)/layout.tsx
+
+Start from Side Bar Component
+in folder components, create new folder shared (accross entire application), create new file Sidebar.tsx, rafce
+then go to /app/(root)/layout.tsx, add this <Sidebar /> :
+    <main className="root">
+      <Sidebar />
+
+then go to components/shared/Sidebar.tsx, add this :
+don't forget that import all from next/link, next/image 
+import Image from 'next/image'
+import Link from 'next/link'
+  return (
+    <aside className="sidebar">
+      <div className="flex size-full flex-col gap-4">
+        <Link href="/" className="sidebar-logo">
+          <Image src="/assets/images/logo-text.svg" alt="logo" width={120} height={40} />
+        </Link>
+      </div>
+    </aside>
+  )
+
+then in app/(root)/global.css add this :
+/* Sidebar Component */
+.sidebar {
+  @apply hidden h-screen w-72 bg-white p-5 shadow-md shadow-purple-200/50 lg:flex;
+}
+
+.sidebar-logo {
+  @apply flex items-center gap-2 md:py-2;
+}
+
+.sidebar-nav {
+  @apply h-full flex-col justify-between md:flex md:gap-4;
+}
+
+.sidebar-nav_elements {
+  @apply hidden w-full flex-col items-start gap-2 md:flex;
+}
+
+.sidebar-nav_element {
+  @apply flex w-full items-center justify-center whitespace-nowrap rounded-full bg-cover text-base font-semibold transition-all hover:bg-purple-100 hover:shadow-inner;
+}
+
+.sidebar-link {
+  @apply flex size-full gap-4 p-4 text-base font-semibold;
+}
+
+Then in root project create new folder constant, and create new file index.ts
+then fill from file index.ts already exist
+(which seemingly a lot, but this is incredibly simple, 
+it is basically just export all different objects that will be using throughout our application, 
+specifically nav link which we need right now, 
+this index.ts just an array of different links which point to different routes that we created, they have label, route and icon,
+this make it so much easier now to consume it within the sidebar, rather than keep all this here within the component in Sidebar.tsx,
+the components in Sidebar.tsx only focus on jsx keep the logic and data in other files,
+now we can use them index.ts right here below this link by creating a new nav component in Sidebar.tsx)
+
+in component/shared/Sidebar.tsx, add this after </Link> :
+but we only want render them when user is sign in, an for that we can use <SignedIn> property from clerk nextjs, the code within is only show if user signed in 
+and within map over our nav items, we get each individual link, and first figure out that is the link which were currently on, 
+we can do that by saying const is active is equal to if link.route is triple equal to pathname, and pathname of course is coming from use pathname provided by nextjs 
+const pathname = usePathname(); nextjs/nav
+
+in app/(root)/page.tsx, delete this line :
+<div className="mt-1">
+  <UserButton />
+</div>
+
+in components/shared/Sidebar.tsx, add this line :
+"use client"
+import { navLinks } from '@/constants'
+import { Show } from '@clerk/nextjs'
+import { UserButton } from '@clerk/nextjs'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+const Sidebar = () => {
+  const pathname = usePathname();
+  return (
+    <aside className="sidebar">
+      <div className="flex size-full flex-col gap-4">
+        <Link href="/" className="sidebar-logo">
+          <Image src="/assets/images/logo-text.svg" alt="logo" width={180} height={28} />
+        </Link>
+        <nav className="sidebar-nav">
+          <Show when="signed-in">
+            <ul className="sidebar-nav_elements">
+              {navLinks.map((link) => {
+                const isActive = link.route === pathname
+                return (
+                  <li key={link.route} className={`sidebar-nav_element group ${
+                    isActive ? 'bg-purple-gradient text-white' : 'text-gray-700'
+                  }`}>
+                    <Link className="sidebar-link" href={link.route}>
+                      <Image 
+                        src={link.icon}
+                        alt="logo"
+                        width={24}
+                        height={24}
+                        className={`${isActive && 'brightness-200'}`}
+                      />
+                      {link.label}
+                    </Link>
+                  </li>
+                )
+              })}
+              <li className="flex-center cursor-pointer gap-2 p-4">
+                <UserButton showName />
+              </li>
+            </ul>
+          </Show>
+          <Show when="signed-out">
+            <Link
+              href="/sign-in"
+              className="flex h-10 items-center justify-center rounded-full bg-purple-gradient bg-cover px-4 text-sm font-semibold text-white"
+            >
+              Login
+            </Link>
+          </Show>
+        </nav>
+      </div>
+    </aside>
+  )
+}
+export default Sidebar
+
+==================================================================================================================================
+Render MobileNav Component
+
+in component/shared/ create new file MobileNav.tsx, type rafce
+in app/(root)/layout.tsx, add this below <Sidebar />, <MobileNav />, so become like this :
+    <main className="root">
+      <Sidebar />
+      <MobileNav />
+
+Then in command prompt bash, type : 53.13 
+npx shadcn-ui@latest add sheet
+
+Then go to https://ui.shadcn.com/docs, then type "sheet" 
+copy usage to MobileNav.tsx, like this 
+import React from 'react'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+
+then edit MobileNav.tsx to be like this :
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import Link from 'next/link'
+import Image from 'next/image'
+import { Show, UserButton } from '@clerk/nextjs'
+const MobileNav = () => {
+  return (
+    <header className="header">
+      <Link href="/" className="flex items-center gap-2 md:py-2">
+        <Image src="/assets/images/logo-text.svg" alt="Logo" width={180} height={28} />
+      </Link>
+      <nav className="flex gap-2">
+        <Show when="signed-in">
+          <UserButton />
+          <Sheet>
+            <SheetTrigger>Open</SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Are you absolutely sure?</SheetTitle>
+                <SheetDescription>This action cannot be undone.</SheetDescription>
+              </SheetHeader>
+            </SheetContent>
+          </Sheet>
+        </Show>
+      </nav>
+    </header>
+  )
+}
+export default MobileNav
+
+Then in /components/ui, create new file sheet.tsx (check code)
+Then Look at commit "Render Mobile Nav Component 1"
+
+==================================================================================================================================
+Database MongoDB
+
+SignIn MongoDB Atlas
+Download MongoDB Compass, create free cluster, SignIn Integration email
+Resume cluster already created, if new, create new project, after new project created, click connect, select MongoDB Compass, Copy connection
+mongodb+srv://frediopratama313:<db_password>@cluster0.h6jtx.mongodb.net/
+Go to menu Network Access->IP Access List, setup 0.0.0.0/0
+Go to menu Network Access->IP Access List, setup YourIPAddress/Subnet
+Then copy paste it to .env.local 
+
+Install MongoDB
+npm install mongodb mongoose
+
+Create MongoDB Connection
+In /lib create new folder database, create new file mongoose.ts
+NB : 
+usually in Express applications you might have seen that we directly connect to mongodb within the application only once,
+but in nextjs it's the other way around we have to call it on each and every server action or API request,
+that we do but in nextjs unlike in traditional server-based applications like those using Express and mongodb, 
+you connect to the database on every request or server action because nextjs runs in a serverless environment,
+serverless functions are stateless meaning that they start up to handle a request and shut down right after without maintaining a continuous connection to databases,
+this approach ensures that that each request is handled independently allowing for better scalability and reliability, 
+as there's no need to manage persistent connections across many instances which works well with scalable and flexible nature of nextjs applications,
+but doing that without any optimization would mean too many mongodb connections open for each and every action will perform on the server side,
+so to optimize our process will resort to caching our connections to properly Implement caching we can create a new variable called cached
+
+In /lib/database create new folder models, create new file image.model.ts 
+In /lib/database/models, create new file user.model.ts
+In /lib/database/models, create new file transaction.model.ts
+Then we can start using this model to create instances, such as create new users, new images and new transactions using nextjs server action,
+and sync clerk user data to our backend using something known as a webhook
+
+==================================================================================================================================
+Create User Action 
+
+In /lib create new folder actions, create new file user.actions.ts and edit /lib/utils.ts that will be used by actions/user.action.ts 
+at the top of file, will be use "use server", a server actions file is to add a use server directive at the top of the file this will Mark all of the export functions from this file as server,
+In nextjs it's called Server Actions and Mutations
+
+run this command to install qs
+npm install --save-dev @types/qs
+
+==================================================================================================================================
+Deploy to Vercel
+
+
